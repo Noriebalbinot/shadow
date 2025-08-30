@@ -49,3 +49,51 @@ func TestGetNextJob(t *testing.T) {
 		t.Errorf("Expected nil, got %v", no_job)
 	}
 }
+
+func TestBeforeAddNormal(t *testing.T) {
+	a := NewRankedQueue()
+	var beforeAddCalled bool
+	a.setBeforeAddNormal(func() {
+		beforeAddCalled = true
+	})
+	a.AddNormalJob("normal_job_1")
+	if !beforeAddCalled {
+		t.Errorf("Expected beforeAddNormal to be called")
+	}
+}
+
+func TestAfterAddNormal(t *testing.T) {
+	a := NewRankedQueue()
+	var afterAddCalled bool
+	a.setAfterAddNormal(func() {
+		afterAddCalled = true
+	})
+	a.AddNormalJob("normal_job_1")
+	if !afterAddCalled {
+		t.Errorf("Expected afterAddNormal to be called")
+	}
+}
+
+func TestBeforeAddHighPriority(t *testing.T) {
+	a := NewRankedQueue()
+	var beforeAddCalled bool
+	a.setBeforeAddHighPriority(func() {
+		beforeAddCalled = true
+	})
+	a.AddHighPriorityJob("high_priority_job_1")
+	if !beforeAddCalled {
+		t.Errorf("Expected beforeAddHighPriority to be called")
+	}
+}
+
+func TestAfterAddHighPriority(t *testing.T) {
+	a := NewRankedQueue()
+	var afterAddCalled bool
+	a.setAfterAddHighPriority(func() {
+		afterAddCalled = true
+	})
+	a.AddHighPriorityJob("high_priority_job_1")
+	if !afterAddCalled {
+		t.Errorf("Expected afterAddHighPriority to be called")
+	}
+}
