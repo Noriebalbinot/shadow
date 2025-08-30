@@ -12,8 +12,8 @@ func TestAddHighPriority(t *testing.T) {
 	}
 	a.AddHighPriorityJob("high_priority_job_1")
 
-	if a.high_priority_jobs.Front().Value != "high_priority_job_1" {
-		t.Errorf("Expected high_priority_jobs to contain high_priority_job_1 but got %v", a.high_priority_jobs.Front().Value)
+	if a.high_priority_jobs.Len() == 0 {
+		t.Errorf("Expected high_priority_jobs to contain high_priority_job_1 but got none")
 	}
 }
 
@@ -26,8 +26,8 @@ func TestAddNormalJob(t *testing.T) {
 
 	a.AddNormalJob("normal_job_1")
 
-	if a.normal_jobs.Front().Value != "normal_job_1" {
-		t.Errorf("Expected normal_jobs to contain normal_job_1 but got %v", a.normal_jobs.Front().Value)
+	if a.normal_jobs.Len() == 0 {
+		t.Errorf("Expected normal_jobs to contain normal_job_1 but got none")
 	}
 }
 
@@ -35,6 +35,7 @@ func TestGetNextJob(t *testing.T) {
 	a := NewRankedQueue()
 
 	a.AddNormalJob("normal_job_1")
+	a.AddNormalJob("normal_job_2")
 	a.AddHighPriorityJob("high_priority_job_1")
 	job := a.GetNextJob()
 	if job != "high_priority_job_1" {
@@ -43,6 +44,10 @@ func TestGetNextJob(t *testing.T) {
 	normal_job := a.GetNextJob()
 	if normal_job != "normal_job_1" {
 		t.Errorf("Expected normal_job_1, got %v", normal_job)
+	}
+	normal_job2 := a.GetNextJob()
+	if normal_job2 != "normal_job_2" {
+		t.Errorf("Expected normal_job_2, got %v", normal_job2)
 	}
 	no_job := a.GetNextJob()
 	if no_job != nil {

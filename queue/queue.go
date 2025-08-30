@@ -1,13 +1,14 @@
 package queue
 
 import (
-	"container/list"
 	"sync"
+
+	ll "shadow/linkedlist"
 )
 
 type RankedQueue struct {
-	normal_jobs           list.List
-	high_priority_jobs    list.List
+	normal_jobs           ll.LinkedList
+	high_priority_jobs    ll.LinkedList
 	beforeAddHighPriority func()
 	afterAddHighPriority  func()
 	beforeAddNormal       func()
@@ -17,8 +18,8 @@ type RankedQueue struct {
 
 func NewRankedQueue() *RankedQueue {
 	return &RankedQueue{
-		normal_jobs:           *list.New(),
-		high_priority_jobs:    *list.New(),
+		normal_jobs:           *ll.NewLinkedList(),
+		high_priority_jobs:    *ll.NewLinkedList(),
 		beforeAddHighPriority: nil,
 		afterAddHighPriority:  nil,
 		beforeAddNormal:       nil,
@@ -33,7 +34,7 @@ func (a *RankedQueue) AddNormalJob(job interface{}) {
 	if a.beforeAddNormal != nil {
 		a.beforeAddNormal()
 	}
-	a.normal_jobs.PushFront(job)
+	a.normal_jobs.PushBack(job)
 	if a.afterAddNormal != nil {
 		a.afterAddNormal()
 	}
@@ -45,7 +46,7 @@ func (a *RankedQueue) AddHighPriorityJob(job interface{}) {
 	if a.beforeAddHighPriority != nil {
 		a.beforeAddHighPriority()
 	}
-	a.high_priority_jobs.PushFront(job)
+	a.high_priority_jobs.PushBack(job)
 	if a.afterAddHighPriority != nil {
 		a.afterAddHighPriority()
 	}
@@ -54,13 +55,13 @@ func (a *RankedQueue) AddHighPriorityJob(job interface{}) {
 func (a *RankedQueue) HasNormalJob() bool {
 	a.lock.Lock()
 	defer a.lock.Unlock()
-	return a.normal_jobs.Len() > 0 && a.normal_jobs.Front() != nil
+	return a.normal_jobs.Len() > 0
 }
 
 func (a *RankedQueue) HasHighPriorityJob() bool {
 	a.lock.Lock()
 	defer a.lock.Unlock()
-	return a.high_priority_jobs.Len() > 0 && a.high_priority_jobs.Front() != nil
+	return a.high_priority_jobs.Len() > 0
 }
 
 func (a *RankedQueue) GetNextJob() interface{} {
@@ -68,12 +69,11 @@ func (a *RankedQueue) GetNextJob() interface{} {
 	defer a.lock.Unlock()
 
 	if a.high_priority_jobs.Len() > 0 {
-
-		return a.high_priority_jobs.Remove(a.high_priority_jobs.Front())
+		return a.high_priority_jobs.PopFront()
 	}
 
 	if a.normal_jobs.Len() > 0 {
-		return a.normal_jobs.Remove(a.normal_jobs.Front())
+		return a.normal_jobs.PopFront()
 	}
 
 	return nil
